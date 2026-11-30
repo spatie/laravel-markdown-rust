@@ -1,6 +1,6 @@
 # Render Markdown with heading anchors and highlighted code
 
-[![Tests](https://img.shields.io/github/actions/workflow/status/spatie/laravel-markdown-rust/ci.yml?branch=main&style=flat-square)](https://github.com/spatie/laravel-markdown-rust/actions/workflows/ci.yml)
+[Tests](https://github.com/spatie/laravel-markdown-rust/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](https://github.com/spatie/laravel-markdown-rust/blob/main/LICENSE.md)
 
 Private, unpublished Rust library for CommonMark rendering, unique heading anchors, syntax highlighting and explicit framework caching. Uses pulldown-cmark, Syntect and Ammonia. No Node or external highlighting process is required.
@@ -37,7 +37,7 @@ assert_eq!(html, "<h2 id=\"hello-rust\">Hello <em>Rust</em></h2>\n");
 
 Source HTML is escaped and dangerous link/image URLs are removed by default. For trusted editorial HTML, explicitly select `RawHtml::Allow`; it passes scripts and unsafe URLs through too. Never select it for untrusted submissions. Fenced and indented code are always escaped.
 
-See the [usage guide](docs/usage.md) for caching, heading and highlighting controls, and the application markup/CSS contract.
+See the [usage guide](https://github.com/spatie/laravel-markdown-rust/blob/main/docs/usage.md) for caching, heading and highlighting controls, and the application markup/CSS contract.
 
 ## Testing
 
