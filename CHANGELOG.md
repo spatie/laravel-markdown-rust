@@ -1,9 +1,16 @@
 # Changelog
 
-All notable changes to `spatie-markdown` will be documented in this file.
+All notable changes to `spatie-laravel-markdown` will be documented in this file.
 
 ## Unreleased
 
+- Rename the Cargo package to `spatie-laravel-markdown`, keeping the `spatie_markdown` library name.
+- Add typed environment config, native view helpers/engine and cached wrapper components.
+- Add YAML front matter, custom parser/rendering extensions and native CommonMark options.
+- Add single/dual palettes and custom TextMate themes while retaining class-based output by default.
+- Add opt-in line highlight/focus ranges and addition/deletion markers.
+- Split rendering, highlighting, caching, config, document and view responsibilities into modules.
+- Version cache keys for the new rendering settings and extension identities.
 - CommonMark rendering with explicit source HTML trust policy and optional GitHub-style extensions.
 - Unique heading IDs, accessible permalinks, and native syntax highlighting with Bash keyword additions.
 - Content-addressed rendering cache using an explicit framework repository and TTL.

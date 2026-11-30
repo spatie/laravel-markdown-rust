@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>name</key><string>Test palette</string>
+<key>settings</key><array><dict><key>settings</key><dict>
+<key>foreground</key><string>#123456</string>
+<key>background</key><string>#fedcba</string>
+</dict></dict></array>
+</dict></plist>

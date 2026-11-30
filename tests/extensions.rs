@@ -1,0 +1,116 @@
+//! Cases adapted from the upstream renderer settings and inline parser tests.
+
+use spatie_markdown::{
+    Error, Extension, MarkdownRenderer, Options,
+    pulldown_cmark::{Event, Tag, TagEnd},
+};
+
+#[derive(Debug)]
+struct Divider(&'static str);
+
+impl Extension for Divider {
+    fn cache_key(&self) -> String {
+        format!("divider-v1:{}", self.0)
+    }
+
+    fn transform(&self, events: Vec<Event<'static>>) -> Result<Vec<Event<'static>>, Error> {
+        Ok(events
+            .into_iter()
+            .map(|event| match event {
+                Event::Rule => {
+                    Event::Html(format!("<pre class=\"divider\">{}</pre>\n", self.0).into())
+                }
+                event => event,
+            })
+            .collect())
+    }
+}
+
+#[derive(Debug)]
+struct CustomInline;
+
+impl Extension for CustomInline {
+    fn cache_key(&self) -> String {
+        "inline-v1".into()
+    }
+
+    fn options(&self) -> Options {
+        Options::ENABLE_FOOTNOTES
+    }
+
+    fn transform(&self, events: Vec<Event<'static>>) -> Result<Vec<Event<'static>>, Error> {
+        let mut code = false;
+        Ok(events
+            .into_iter()
+            .map(|event| match event {
+                Event::Start(Tag::CodeBlock(_)) => {
+                    code = true;
+                    event
+                }
+                Event::End(TagEnd::CodeBlock) => {
+                    code = false;
+                    event
+                }
+                Event::Text(text) if !code => {
+                    Event::Text(text.replace('@', "THIS-REPLACED-THE-SYMBOL").into())
+                }
+                Event::Start(Tag::Emphasis) => Event::InlineHtml("<mark>".into()),
+                Event::End(TagEnd::Emphasis) => Event::InlineHtml("</mark>".into()),
+                event => event,
+            })
+            .collect())
+    }
+}
+
+#[test]
+fn custom_block_renderer_respects_priority_and_registration_order() {
+    let renderer = MarkdownRenderer::new()
+        .add_extension(0, Divider("low"))
+        .add_extension(42, Divider("first high"))
+        .add_extension(42, Divider("second high"));
+    assert_eq!(
+        renderer.to_html("---").unwrap(),
+        "<pre class=\"divider\">first high</pre>\n"
+    );
+    assert_ne!(
+        renderer.cache_key("---"),
+        MarkdownRenderer::new()
+            .add_extension(42, Divider("other"))
+            .cache_key("---")
+    );
+}
+
+#[test]
+fn custom_inline_parser_and_renderer_keep_code_literal_and_enable_footnotes() {
+    let renderer = MarkdownRenderer::new().add_extension(0, CustomInline);
+    assert_eq!(
+        renderer
+            .to_html("I am a text with a very randomly placed @ symbol in the middle.")
+            .unwrap(),
+        "<p>I am a text with a very randomly placed THIS-REPLACED-THE-SYMBOL symbol in the middle.</p>\n"
+    );
+    assert_eq!(
+        renderer.to_html("*marked* `@`\n\n```\n@\n```").unwrap(),
+        "<p><mark>marked</mark> <code>@</code></p>\n<pre><code>@\n</code></pre>\n"
+    );
+    let html = renderer
+        .to_html("Here is a footnote reference.[^1]\n\n[^1]: Here is the footnote.")
+        .unwrap();
+    assert!(html.contains("Here is the footnote."), "{html}");
+    assert!(html.contains("footnote"), "{html}");
+}
+
+#[test]
+fn native_commonmark_options_are_independently_selectable() {
+    let renderer = MarkdownRenderer::new().commonmark_options(Options::ENABLE_STRIKETHROUGH);
+    assert_eq!(
+        renderer.to_html("~~Foo~~").unwrap(),
+        "<p><del>Foo</del></p>\n"
+    );
+    assert!(
+        !renderer
+            .to_html("| A | B |\n|---|---|\n| 1 | 2 |")
+            .unwrap()
+            .contains("<table>")
+    );
+}
