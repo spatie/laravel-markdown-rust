@@ -113,4 +113,15 @@ fn native_commonmark_options_are_independently_selectable() {
             .unwrap()
             .contains("<table>")
     );
+    let headings = MarkdownRenderer::new()
+        .commonmark_options(Options::ENABLE_HEADING_ATTRIBUTES)
+        .render_anchors_as_links(true)
+        .to_html("# Visible {#custom .note}\n\n## Other {#custom}")
+        .unwrap();
+    assert!(
+        headings.contains("<h1 id=\"custom\" class=\"note\">Visible"),
+        "{headings}"
+    );
+    assert!(headings.contains("<h2 id=\"custom-2\">Other"), "{headings}");
+    assert!(headings.contains("href=\"#custom-2\""), "{headings}");
 }

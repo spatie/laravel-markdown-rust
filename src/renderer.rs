@@ -174,7 +174,12 @@ impl MarkdownRenderer {
                         .into(),
                     ));
                 }
-                Event::Start(Tag::Heading { level, .. }) if self.render_anchors => {
+                Event::Start(Tag::Heading {
+                    level,
+                    id,
+                    classes,
+                    attrs,
+                }) if self.render_anchors => {
                     let mut contents = Vec::new();
                     let mut text = String::new();
                     for event in parser.by_ref() {
@@ -186,7 +191,7 @@ impl MarkdownRenderer {
                         }
                         contents.push(event);
                     }
-                    let slug = slug::slugify(text);
+                    let slug = id.map_or_else(|| slug::slugify(text), |id| id.to_string());
                     let base = if slug.is_empty() { "section" } else { &slug };
                     let mut id = base.to_owned();
                     let mut suffix = 2;
@@ -194,12 +199,18 @@ impl MarkdownRenderer {
                         id = format!("{base}-{suffix}");
                         suffix += 1;
                     }
-                    events.push(Event::Html(format!("<{level} id=\"{id}\">").into()));
+                    events.push(Event::Start(Tag::Heading {
+                        level,
+                        id: Some(id.clone().into()),
+                        classes,
+                        attrs,
+                    }));
                     events.extend(contents);
                     if self.render_anchors_as_links {
+                        let id = html_escape::encode_double_quoted_attribute(&id);
                         events.push(Event::Html(format!(" <a class=\"heading-anchor\" href=\"#{id}\" aria-label=\"Link to this section\">#</a>").into()));
                     }
-                    events.push(Event::Html(format!("</{level}>\n").into()));
+                    events.push(Event::End(TagEnd::Heading(level)));
                 }
                 event => events.push(event),
             }

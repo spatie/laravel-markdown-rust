@@ -42,7 +42,7 @@ assert_eq!(renderer.to_html("~~gone~~")?, "<p><del>gone</del></p>\n");
 
 Setters consume and return the renderer. Clone a configured renderer when you need a variant; settings never leak between renders.
 
-Use `commonmark_options(Options::ENABLE_FOOTNOTES)` to enable individual native parser options. It replaces the previous option set. See [extensions and front matter](extensions.md) for custom syntax and renderers.
+Use `commonmark_options(Options::ENABLE_FOOTNOTES)` to enable individual native parser options. It replaces the previous option set. `ENABLE_HEADING_ATTRIBUTES` preserves explicit IDs and classes such as `# Title {#custom .note}`; enabled anchors still disambiguate duplicate IDs and target the final ID. Safe-mode sanitization applies to additional attributes. See [extensions and front matter](extensions.md) for custom syntax and renderers.
 
 ## Highlighting themes
 
