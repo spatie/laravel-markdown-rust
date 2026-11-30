@@ -1,6 +1,6 @@
 ---
 title: v1
-slogan: {{description_quoted}}
-githubUrl: https://github.com/{{owner}}/{{repository}}
+slogan: "Render Markdown with heading anchors and highlighted code"
+githubUrl: https://github.com/spatie/laravel-markdown-rust
 branch: main
 ---

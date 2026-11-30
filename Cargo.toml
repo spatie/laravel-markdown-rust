@@ -1,19 +1,31 @@
 [package]
-name = {{crate_name_quoted}}
+name = "spatie-markdown"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.89"
-authors = [{{author_quoted}}]
-description = {{description_quoted}}
+rust-version = "1.99"
+publish = false
+authors = ["Freek Van der Herten <freek@spatie.be>"]
+description = "Render Markdown with heading anchors and highlighted code"
 license = "MIT"
-repository = "https://github.com/{{owner}}/{{repository}}"
-documentation = "https://docs.rs/{{crate_name}}"
+repository = "https://github.com/spatie/laravel-markdown-rust"
 readme = "README.md"
-keywords = ["spatie"]
-categories = ["development-tools"]
-include = ["/src/", "/tests/*.rs", "/build.rs", "/docs/", "/README.md", "/LICENSE.md", "/CHANGELOG.md", "/CONTRIBUTING.md", "/SECURITY.md", "/Cargo.lock"]
+keywords = ["spatie", "markdown"]
+categories = ["text-processing"]
+include = ["/src/", "/tests/", "/build.rs", "/docs/", "/README.md", "/LICENSE.md", "/CHANGELOG.md", "/CONTRIBUTING.md", "/SECURITY.md", "/Cargo.lock"]
 
 [dependencies]
+ammonia = "4"
+hex = "0.4"
+html-escape = "0.2"
+laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false }
+pulldown-cmark = "0.13"
+sha2 = "0.11"
+slug = "0.1"
+syntect = { version = "5.3", default-features = false, features = ["default-fancy"] }
+thiserror = "2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [lints.rust]
 unsafe_code = "forbid"

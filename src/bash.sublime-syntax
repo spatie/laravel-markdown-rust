@@ -1,0 +1,9 @@
+%YAML 1.2
+---
+name: Blog Bash
+scope: source.shell.blog
+contexts:
+  main:
+    - match: '\b(if|then|else|elif|fi|case|esac|for|while|until|do|done|in|function|select|return|exit|break|continue|alias|export|local|readonly|declare|source|eval|exec|set|unset|shift|command)\b'
+      scope: keyword.control.shell
+    - include: scope:source.shell
