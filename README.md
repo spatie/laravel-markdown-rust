@@ -3,9 +3,17 @@
 [Tests](https://github.com/spatie/laravel-markdown-rust/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](https://github.com/spatie/laravel-markdown-rust/blob/main/LICENSE.md)
 
-Private, unpublished Rust library for CommonMark rendering, unique heading anchors, syntax highlighting and explicit framework caching. Uses pulldown-cmark, Syntect and Ammonia. No Node or external highlighting process is required.
+Render Markdown with pulldown-cmark, Syntect and Ammonia, using native Laravel configuration, caching and views. No Node or external highlighting process is required.
 
-Keep this repository and its integration work private. The manifest sets `publish = false`.
+- CommonMark with optional tables, task lists, strikethrough and footnotes.
+- Unique heading anchors and optional permalinks.
+- Syntax classes, single/dual highlighting themes, and opt-in highlight/focus/diff lines.
+- YAML front matter returned separately from HTML.
+- Prioritized extensions for custom inline parsing and block/inline rendering.
+- Typed environment config and native cache repositories.
+- Optional native view engine, template helpers and cached wrapper component.
+
+The crate is not published on crates.io. The manifest keeps `publish = false`.
 
 ## Support us
 
@@ -19,7 +27,7 @@ Requires Rust 1.99 or newer and the published `laravel-rust =0.1.0`. Use a local
 
 ```toml
 [dependencies]
-spatie-markdown = { path = "../laravel-markdown-rust" }
+spatie-laravel-markdown = { path = "../laravel-markdown-rust" }
 ```
 
 ## Usage
@@ -37,7 +45,9 @@ assert_eq!(html, "<h2 id=\"hello-rust\">Hello <em>Rust</em></h2>\n");
 
 Source HTML is escaped and dangerous link/image URLs are removed by default. For trusted editorial HTML, explicitly select `RawHtml::Allow`; it passes scripts and unsafe URLs through too. Never select it for untrusted submissions. Fenced and indented code are always escaped.
 
-See the [usage guide](https://github.com/spatie/laravel-markdown-rust/blob/main/docs/usage.md) for caching, heading and highlighting controls, and the application markup/CSS contract.
+The short library name remains `spatie_markdown`. Enable the `views` Cargo feature for template integration.
+
+See the [usage guide](https://github.com/spatie/laravel-markdown-rust/blob/main/docs/usage.md), [extensions and front matter](https://github.com/spatie/laravel-markdown-rust/blob/main/docs/extensions.md), and [views](https://github.com/spatie/laravel-markdown-rust/blob/main/docs/views.md).
 
 ## Testing
 
