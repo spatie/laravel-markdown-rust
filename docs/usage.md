@@ -20,9 +20,11 @@ assert!(html.contains("href=\"#introduction\""));
 # }
 ```
 
-Use `RawHtml::Allow` only for trusted editorial content, including application-generated series markup and embeds. It is deliberately unsanitized. Source scripts, event handlers and dangerous URLs can execute. Application templates must insert the result as HTML rather than escape it again, and must enforce the author's trust level before rendering. A rendered string does not carry a safety type.
-
-The default `RawHtml::Escape` escapes source HTML, then sanitizes generated HTML with Ammonia. Unsafe link and image schemes are removed. Relative and HTTPS URLs remain usable. Links receive Ammonia's default `rel` policy. Code content is escaped in both modes. No URL is fetched by the renderer. Apply application input-size limits and run large or expensive render jobs off the async request executor; this crate imposes no document-size or execution-time limit.
+- Use `RawHtml::Allow` only for trusted editorial content. It is unsanitized: source scripts, event handlers and dangerous URLs can execute.
+- Templates must insert the result as HTML and enforce the author's trust level before rendering. A rendered string does not carry a safety type.
+- The default `RawHtml::Escape` escapes source HTML, then sanitizes generated HTML with Ammonia. Unsafe link and image schemes are removed; relative and HTTPS URLs remain usable. Links receive Ammonia's default `rel` policy.
+- Code content is escaped in both modes. The renderer never fetches URLs.
+- Apply application input-size limits and run expensive renders off the async request executor. This crate imposes no document-size or execution-time limit.
 
 ## Configuration
 
@@ -40,9 +42,10 @@ assert_eq!(renderer.to_html("~~gone~~")?, "<p><del>gone</del></p>\n");
 # }
 ```
 
-Setters consume and return the renderer. Clone a configured renderer when you need a variant; settings never leak between renders.
-
-Use `commonmark_options(Options::ENABLE_FOOTNOTES)` to enable individual native parser options. It replaces the previous option set. `ENABLE_HEADING_ATTRIBUTES` preserves explicit IDs and classes such as `# Title {#custom .note}`; enabled anchors still disambiguate duplicate IDs and target the final ID. Safe-mode sanitization applies to additional attributes. See [extensions and front matter](extensions.md) for custom syntax and renderers.
+- Setters consume and return the renderer. Clone it when you need a variant; settings never leak between renders.
+- Use `commonmark_options(Options::ENABLE_FOOTNOTES)` to enable individual parser options. It replaces the previous option set.
+- `ENABLE_HEADING_ATTRIBUTES` preserves explicit IDs and classes such as `# Title {#custom .note}`. Enabled anchors still disambiguate duplicate IDs and target the final ID. Safe-mode sanitization applies to additional attributes.
+- See [extensions and front matter](extensions.md) for custom syntax and renderers.
 
 ## Highlighting themes
 
@@ -147,9 +150,12 @@ app.scope(async || -> laravel::Result<()> {
 # }
 ```
 
-The key hashes the source, package/render format version, HTML policy, highlighting theme, heading, front matter, native parser options and extension identities/priorities. Each custom extension must include all its output-affecting settings in `Extension::cache_key`. TTL is not part of the key. Changing TTL does not renew an existing entry. `Duration::ZERO` bypasses both reads and writes. Corrupt entries and backend failures return `Error::Cache`; they do not silently recompute. Concurrent cold requests can render the same document more than once; there is no stampede lock. The renderer never flushes a shared store. The render format version changed, so pre-existing cache entries are not reused.
-
-For config-selected default/named stores, use `MarkdownConfig::render(markdown).await`. Its `renderer` field accepts the same builders and extensions. It defaults to a one-hour TTL. A failed render is never cached.
+- The key hashes the source, package/render format version, HTML policy, theme, heading settings, front matter, parser options and extension identities/priorities.
+- Extensions must include every output-affecting setting in `Extension::cache_key`.
+- TTL is not part of the key. Changing it does not renew existing entries. `Duration::ZERO` bypasses reads and writes.
+- Corrupt entries and backend failures return `Error::Cache`; they do not silently recompute. Failed renders are never cached.
+- Concurrent cold requests may render the same document more than once. There is no stampede lock, and the renderer never flushes a shared store.
+- Use `MarkdownConfig::render(markdown).await` for configuration-selected stores. It defaults to a one-hour TTL, and its `renderer` accepts the same builders and extensions.
 
 ## Application markup and CSS contract
 
@@ -158,6 +164,7 @@ For config-selected default/named stores, use `MarkdownConfig::render(markdown).
 - Code uses `<pre><code class="language-X" data-lang="X">…</code></pre>`. Fenced `sh`, `shell` and `zsh` normalize to `bash`. The first info-string word contains the language and optional line metadata described above. Language labels accept ASCII letters, numbers, `_`, `+`, `-`, up to 64 bytes. Missing or invalid labels and indented blocks have no language attributes. Unknown languages retain their valid label but use escaped plain text.
 - Highlight spans use `.hl-keyword` (keywords, storage and builtins), `.hl-value` (strings), `.hl-variable`, `.hl-comment`, `.hl-number` (constants) and `.hl-type` (named entities/types). A token may span several adjacent spans, and scope classification follows bundled grammars. Without annotations, syntax highlighting never changes the code's text content. Bash parsing handles quoted comments, shell parameters, functions and heredocs with the native shell grammar rather than regex replacement over generated HTML.
 - PHP fences that do not begin with `<?` are parsed as PHP fragments. The parser enters PHP mode without adding an opening tag to the output. Fences beginning with `<?` retain the grammar's normal document mode.
-- Class-based output injects no inline styles. The app owns `pre` overflow, whitespace, typography, colors and theme switching. Carry the needed `.hl-*` declarations into application-owned CSS instead of importing a Composer vendor path. There are no `.shiki` wrappers or Shiki theme variables. Class names are stable within this package version, but grammar updates may change span boundaries.
+- Class-based output injects no inline styles. The app owns `pre` overflow, whitespace, typography, colors and theme switching. Define `.hl-*` rules in application CSS. Class names are stable within this package version, but grammar updates may change span boundaries.
 
-Expand application series markers before calling the renderer. Excerpt selection, `<!--more-->` handling, lazy social embeds, UTM tagging, and saving `Post.html` belong to the application. The renderer returns a complete HTML fragment and does not persist a post or expand application tokens. Extensions are caller-supplied Rust implementations, not dynamically loaded classes or executable files.
+- Expand application-specific markers before calling the renderer. Excerpt selection, lazy embeds, URL tagging and persistence belong to the application.
+- Extensions are caller-supplied Rust implementations, not dynamically loaded classes or executable files.

@@ -6,6 +6,7 @@ mod config;
 mod document;
 mod extensions;
 mod highlighting;
+mod provider;
 mod renderer;
 #[cfg(feature = "views")]
 pub mod views;
@@ -14,6 +15,7 @@ pub use config::MarkdownConfig;
 pub use document::{RenderedContent, Value as FrontMatterValue};
 pub use extensions::Extension;
 pub use highlighting::{HighlightTheme, Palette};
+pub use provider::service_provider;
 pub use pulldown_cmark::{self, Options};
 pub use renderer::MarkdownRenderer;
 
@@ -39,7 +41,7 @@ pub enum Error {
     /// The named theme does not exist.
     #[error("Unknown highlighting theme: {0}")]
     Theme(String),
-    /// A caller-supplied TextMate theme could not be parsed.
+    /// A caller-supplied `TextMate` theme could not be parsed.
     #[error("Invalid custom highlighting theme: {0}")]
     CustomTheme(#[from] syntect::LoadingError),
     /// A line annotation is not a positive line number or ascending range.
@@ -48,14 +50,15 @@ pub enum Error {
     /// Front matter is not valid YAML.
     #[error("Invalid Markdown front matter: {0}")]
     FrontMatter(#[from] serde_yaml_ng::Error),
-    /// An extension failed.
+    /// An extension failed, retaining its concrete error for inspection.
     #[error("Markdown extension failed: {0}")]
-    Extension(String),
+    Extension(#[source] Box<dyn std::error::Error + Send + Sync>),
     /// The framework cache could not read or write a value.
     #[error("Markdown cache failed: {0}")]
     Cache(laravel::Error),
 }
 
+// Laravel's error is not a std::error::Error, so thiserror cannot derive this conversion.
 impl From<laravel::Error> for Error {
     fn from(error: laravel::Error) -> Self {
         Self::Cache(error)

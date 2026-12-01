@@ -1,4 +1,4 @@
-//! Alternative and simultaneous palettes from the upstream MarkdownRenderer tests.
+//! Alternative and simultaneous palettes from the upstream `MarkdownRenderer` tests.
 
 use spatie_markdown::{Error, HighlightTheme, MarkdownRenderer, Palette};
 

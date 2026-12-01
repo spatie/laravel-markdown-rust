@@ -4,7 +4,7 @@ use pulldown_cmark::{Event, Options};
 
 use crate::Error;
 
-/// A caller-owned parser/renderer extension over CommonMark's typed event stream.
+/// A caller-owned parser/renderer extension over `CommonMark`'s typed event stream.
 ///
 /// Extensions run in descending priority, before built-in heading and code rendering.
 /// Replace a block or inline sequence with `Event::Html` to customize its renderer;

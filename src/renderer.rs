@@ -7,6 +7,10 @@ use crate::{Error, Extension, HighlightTheme, RawHtml, RenderedContent, document
 /// Reusable, caller-owned renderer with safe defaults and no implicit application context.
 #[derive(Debug, Clone)]
 #[must_use]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Independent rendering options are not mutually exclusive states"
+)]
 pub struct MarkdownRenderer {
     pub(crate) highlight_code: bool,
     pub(crate) code_annotations: bool,
@@ -84,7 +88,7 @@ impl MarkdownRenderer {
         self
     }
 
-    /// Replace native CommonMark parser options. Extensions may add further options.
+    /// Replace native `CommonMark` parser options. Extensions may add further options.
     pub fn commonmark_options(mut self, options: Options) -> Self {
         self.options = options;
         self
@@ -134,44 +138,46 @@ impl MarkdownRenderer {
             .fold(self.options, |options, (_, extension)| {
                 options | extension.options()
             });
-        let mut parsed: Vec<_> = Parser::new_ext(markdown, options)
-            .map(|event| match event {
-                Event::Html(text) | Event::InlineHtml(text) if self.raw_html == RawHtml::Escape => {
-                    Event::Text(text).into_static()
-                }
-                event => event.into_static(),
-            })
-            .collect();
-        for (_, extension) in &self.extensions {
-            parsed = extension.transform(parsed)?;
+        let parsed = Parser::new_ext(markdown, options).map(|event| match event {
+            Event::Html(text) | Event::InlineHtml(text) if self.raw_html == RawHtml::Escape => {
+                Event::Text(text)
+            }
+            event => event,
+        });
+        let mut output = if self.extensions.is_empty() {
+            self.render_events(parsed)?
+        } else {
+            let mut events = parsed.map(Event::into_static).collect();
+            for (_, extension) in &self.extensions {
+                events = extension.transform(events)?;
+            }
+            self.render_events(events.into_iter())?
+        };
+        if self.raw_html == RawHtml::Escape {
+            output = ammonia::Builder::default()
+                .add_generic_attributes(&["id", "class", "data-lang", "aria-label", "style"])
+                .add_tags(&["input"])
+                .add_tag_attributes("input", &["type", "checked", "disabled"])
+                .clean(&output)
+                .to_string();
         }
-        let mut parser = parsed.into_iter();
+        Ok(RenderedContent {
+            html: output,
+            front_matter,
+        })
+    }
+
+    fn render_events<'a>(
+        &self,
+        mut parser: impl Iterator<Item = Event<'a>>,
+    ) -> Result<String, Error> {
         let mut events = Vec::new();
         let mut ids = HashSet::new();
         while let Some(event) = parser.next() {
             match event {
                 Event::Start(Tag::CodeBlock(kind)) => {
-                    let mut code = String::new();
-                    for event in parser.by_ref() {
-                        match event {
-                            Event::End(TagEnd::CodeBlock) => break,
-                            Event::Text(text) => code.push_str(&text),
-                            _ => {}
-                        }
-                    }
-                    let language = match &kind {
-                        CodeBlockKind::Fenced(info) => info.as_ref(),
-                        CodeBlockKind::Indented => "",
-                    };
                     events.push(Event::Html(
-                        highlighting::code_html(
-                            &code,
-                            language,
-                            self.highlight_code,
-                            &self.theme,
-                            self.code_annotations,
-                        )?
-                        .into(),
+                        self.render_code_block(&kind, &mut parser)?.into(),
                     ));
                 }
                 Event::Start(Tag::Heading {
@@ -217,17 +223,32 @@ impl MarkdownRenderer {
         }
         let mut output = String::new();
         html::push_html(&mut output, events.into_iter());
-        if self.raw_html == RawHtml::Escape {
-            output = ammonia::Builder::default()
-                .add_generic_attributes(&["id", "class", "data-lang", "aria-label", "style"])
-                .add_tags(&["input"])
-                .add_tag_attributes("input", &["type", "checked", "disabled"])
-                .clean(&output)
-                .to_string();
+        Ok(output)
+    }
+
+    fn render_code_block<'a>(
+        &self,
+        kind: &CodeBlockKind<'_>,
+        parser: &mut impl Iterator<Item = Event<'a>>,
+    ) -> Result<String, Error> {
+        let mut code = String::new();
+        for event in parser.by_ref() {
+            match event {
+                Event::End(TagEnd::CodeBlock) => break,
+                Event::Text(text) => code.push_str(&text),
+                _ => {}
+            }
         }
-        Ok(RenderedContent {
-            html: output,
-            front_matter,
-        })
+        let language = match kind {
+            CodeBlockKind::Fenced(info) => info.as_ref(),
+            CodeBlockKind::Indented => "",
+        };
+        highlighting::code_html(
+            &code,
+            language,
+            self.highlight_code,
+            &self.theme,
+            self.code_annotations,
+        )
     }
 }

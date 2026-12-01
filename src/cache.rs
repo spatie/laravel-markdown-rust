@@ -7,6 +7,7 @@ use crate::{Error, MarkdownRenderer};
 impl MarkdownRenderer {
     /// Content-addressed key including every output option and extension identity.
     /// TTL and store selection are deliberately not part of the key.
+    #[must_use]
     pub fn cache_key(&self, markdown: &str) -> String {
         let mut hash = Sha256::new();
         hash.update(concat!(

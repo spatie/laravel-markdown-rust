@@ -6,7 +6,7 @@ use laravel::{
     Application,
     config::{Env, cache::StoreConfig},
 };
-use spatie_markdown::{MarkdownConfig, MarkdownRenderer};
+use spatie_markdown::{MarkdownConfig, MarkdownRenderer, service_provider};
 
 fn application() -> Application {
     Application::configure()
@@ -18,14 +18,40 @@ fn application() -> Application {
             ("MARKDOWN_CACHE_STORE", "markdown"),
             ("MARKDOWN_CACHE_SECONDS", "7"),
         ]))
-        .with_config(|config, env| {
+        .with_providers(|providers| {
+            providers.add(service_provider());
+        })
+        .with_config(|config, _| {
             config.cache.add_store("markdown", StoreConfig::Memory);
-            config.set(MarkdownConfig::from_env(env));
         })
         .with_services(|services| {
             services.instance(MarkdownRenderer::new().render_anchors_as_links(true));
         })
         .create()
+}
+
+#[tokio::test]
+async fn provider_resolves_renderer_from_final_application_configuration() {
+    let app = Application::configure()
+        .replace_env(Env::from_iter([
+            ("MARKDOWN_ANCHORS", "false"),
+            ("MARKDOWN_GITHUB_FLAVORED", "true"),
+        ]))
+        .with_providers(|providers| {
+            providers.add(service_provider());
+        })
+        .with_config(|config, _| {
+            let mut markdown = config.section::<MarkdownConfig>().clone();
+            markdown.renderer = markdown.renderer.render_anchors(true);
+            config.set(markdown);
+        })
+        .create();
+    app.boot().await.unwrap();
+    let renderer = app.resolve::<MarkdownRenderer>().await;
+    assert_eq!(
+        renderer.to_html("# ~~Title~~").unwrap(),
+        "<h1 id=\"title\"><del>Title</del></h1>\n"
+    );
 }
 
 #[laravel::test(app = application)]

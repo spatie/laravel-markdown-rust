@@ -12,13 +12,15 @@ cargo clippy --locked --all-targets --no-default-features -- -D warnings
 cargo test --locked --all-targets --all-features
 cargo test --locked --all-targets --no-default-features
 cargo test --locked --doc --all-features
+cargo test --locked --doc --no-default-features
 cargo doc --locked --no-deps --all-features
-cargo package --locked --all-features
+cargo package --list --locked --all-features
 ```
 
-Set `RUSTDOCFLAGS` to `-D warnings` when running the documentation commands. In POSIX shells, prefix each command with `RUSTDOCFLAGS='-D warnings'`. In PowerShell, first run `$env:RUSTDOCFLAGS = '-D warnings'`.
-
-README.md and all Markdown pages in docs/ participate in rustdoc tests. Setup lines prefixed with `# ` compile and execute but are hidden in rendered rustdoc. Assertions check the examples' results.
+- Clippy enables both `all` and `pedantic`. Independent rendering flags have one narrowly documented exception to the excessive-booleans lint.
+- Set `RUSTFLAGS` and `RUSTDOCFLAGS` to `-D warnings` to match CI. In POSIX shells, prefix commands with `RUSTFLAGS='-D warnings' RUSTDOCFLAGS='-D warnings'`. In PowerShell, set `$env:RUSTFLAGS = '-D warnings'` and `$env:RUSTDOCFLAGS = '-D warnings'`.
+- README.md and every Markdown guide participate in rustdoc tests. Setup lines prefixed with `# ` execute but are hidden in rendered rustdoc. Assertions check the examples' results.
+- `cargo package --list` checks the files selected for distribution. Archive verification is unavailable while package-tools is an unpublished Git dependency: Cargo strips Git sources and requires registry dependencies when creating an archive. The locked source checkout is compiled and tested instead. Do not publish either crate.
 
 Check the minimum supported Rust version:
 

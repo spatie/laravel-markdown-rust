@@ -13,9 +13,9 @@ pub struct RenderedContent {
 
 pub(crate) fn split(markdown: &str) -> Result<(&str, Option<Value>), Error> {
     let mut lines = markdown.split_inclusive('\n');
-    if !lines
+    if lines
         .next()
-        .is_some_and(|line| line.trim_end_matches(['\r', '\n']) == "---")
+        .is_none_or(|line| line.trim_end_matches(['\r', '\n']) != "---")
     {
         return Ok((markdown, None));
     }

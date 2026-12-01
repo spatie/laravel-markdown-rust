@@ -125,3 +125,35 @@ fn native_commonmark_options_are_independently_selectable() {
     assert!(headings.contains("<h2 id=\"custom-2\">Other"), "{headings}");
     assert!(headings.contains("href=\"#custom-2\""), "{headings}");
 }
+
+#[test]
+fn extension_failures_preserve_their_source_error() {
+    use std::{error::Error as _, io};
+
+    #[derive(Debug)]
+    struct FailingExtension;
+
+    impl Extension for FailingExtension {
+        fn cache_key(&self) -> String {
+            "failing-v1".into()
+        }
+
+        fn transform(&self, _: Vec<Event<'static>>) -> Result<Vec<Event<'static>>, Error> {
+            Err(Error::Extension(Box::new(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "invalid inline syntax",
+            ))))
+        }
+    }
+
+    let error = MarkdownRenderer::new()
+        .add_extension(0, FailingExtension)
+        .to_html("text")
+        .unwrap_err();
+    let source = error.source().unwrap().downcast_ref::<io::Error>().unwrap();
+    assert_eq!(source.kind(), io::ErrorKind::InvalidData);
+    assert_eq!(
+        error.to_string(),
+        "Markdown extension failed: invalid inline syntax"
+    );
+}
