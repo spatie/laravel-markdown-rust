@@ -4,7 +4,6 @@
 
 use laravel::{
     Application,
-    config::Env,
     view::{Attributes, data, view},
 };
 use spatie_markdown::{
@@ -14,7 +13,7 @@ use spatie_markdown::{
 
 fn application() -> Application {
     Application::configure()
-        .replace_env(Env::default())
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_views(|views, _| {
             views::register(views, MarkdownRenderer::new().github_flavored(true));
             views.namespace("fixtures", laravel::embed!("tests/fixtures/views"));
@@ -26,7 +25,7 @@ fn application() -> Application {
 #[tokio::test]
 async fn template_errors_retain_the_markdown_failure() {
     let app = Application::configure()
-        .replace_env(Env::default())
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_views(|views, _| {
             views::register(
                 views,

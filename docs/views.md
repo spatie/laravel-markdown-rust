@@ -13,11 +13,11 @@ Register a configured renderer explicitly:
 ```rust
 # #[cfg(feature = "views")]
 # {
-use laravel::{Application, config::Env};
+use laravel::Application;
 use spatie_markdown::{MarkdownRenderer, views};
 
 let app = Application::configure()
-    .replace_env(Env::default())
+#   .for_testing(env!("CARGO_MANIFEST_DIR"))
     .with_views(|config, _| {
         views::register(config, MarkdownRenderer::new().github_flavored(true));
     })
@@ -48,10 +48,12 @@ This is a [link to our website](https://spatie.be).
 # #[cfg(feature = "views")]
 # #[tokio::main]
 # async fn main() -> laravel::Result<()> {
-use laravel::{Application, config::Env, view::Attributes};
+use laravel::{Application, view::Attributes};
 use spatie_markdown::{MarkdownConfig, views};
 
-let app = Application::configure().replace_env(Env::default()).create();
+let app = Application::configure()
+#   .for_testing(env!("CARGO_MANIFEST_DIR"))
+    .create();
 # app.boot().await?;
 app.scope(async || -> laravel::Result<()> {
     let mut attributes = Attributes::new();

@@ -2,16 +2,13 @@
 
 use std::time::Duration;
 
-use laravel::{
-    Application,
-    config::{Env, cache::StoreConfig},
-};
+use laravel::{Application, config::cache::StoreConfig};
 use spatie_markdown::{Error, MarkdownRenderer, RawHtml};
 
 #[tokio::test]
 async fn caches_in_named_store_hits_expires_and_invalidates() -> laravel::Result<()> {
     let app = Application::configure()
-        .replace_env(Env::default())
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_config(|config, _| {
             config.cache.add_store("markdown", StoreConfig::Memory);
         })
@@ -56,7 +53,7 @@ async fn caches_in_named_store_hits_expires_and_invalidates() -> laravel::Result
 async fn isolates_render_options_bypasses_zero_ttl_and_reports_corrupt_cache() -> laravel::Result<()>
 {
     let app = Application::configure()
-        .replace_env(Env::default())
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
         .create();
     app.boot().await?;
     app.scope(async || -> laravel::Result<()> {

@@ -4,6 +4,12 @@ All notable changes to `spatie-laravel-markdown` will be documented in this file
 
 ## Unreleased
 
+## 0.1.1 - 2026-12-01
+
+- Preserve isolated framework defaults in cache/view tests and executable guides with `for_testing` and additive environment overrides.
+
+## 0.1.0
+
 - Exclude inline HTML tags from heading IDs while keeping source HTML escaped. Refresh cache keys so previously rendered anchors are regenerated.
 - Add a package-tools `service_provider()` for environment configuration and an injectable renderer, respecting application overrides.
 - Preserve concrete extension errors in `Error::Extension(Box<dyn std::error::Error + Send + Sync>)` and template error sources. Extensions must box their source error instead of returning a message string.
