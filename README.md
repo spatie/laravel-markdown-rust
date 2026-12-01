@@ -1,37 +1,6 @@
 # Render Markdown with heading anchors and highlighted code
 
-[Tests](https://github.com/spatie/laravel-markdown-rust/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](https://github.com/spatie/laravel-markdown-rust/blob/main/LICENSE.md)
-
-Render Markdown with pulldown-cmark, Syntect and Ammonia, using native Laravel configuration, caching and views. No Node or external highlighting process is required.
-
-- `CommonMark` with optional tables, task lists, strikethrough and footnotes.
-- Unique heading anchors and optional permalinks.
-- Syntax classes, single/dual highlighting themes, and opt-in highlight/focus/diff lines.
-- YAML front matter returned separately from HTML.
-- Prioritized extensions for custom inline parsing and block/inline rendering.
-- Typed environment config and native cache repositories.
-- Optional native view engine, template helpers and cached wrapper component.
-
-The crate is not published on crates.io. The manifest keeps `publish = false`.
-
-## Support us
-
-We invest a lot of resources into creating [best in class open source packages](https://spatie.be/open-source). You can support us by [buying one of our paid products](https://spatie.be/open-source/support-us).
-
-We highly appreciate you sending us a postcard from your hometown, mentioning which of our package(s) you are using. You'll find our address on [our contact page](https://spatie.be/about-us). We publish all received postcards on [our virtual postcard wall](https://spatie.be/open-source/postcards).
-
-## Installation
-
-- Requires Rust 1.99 or newer and the published `laravel-rust =0.1.0`.
-- Use a Git dependency and commit your lockfile:
-
-```toml
-[dependencies]
-spatie-laravel-markdown = { git = "https://github.com/spatie/laravel-markdown-rust" }
-```
-
-## Usage
+Render Markdown with pulldown-cmark, Syntect and Ammonia. Add heading anchors, syntax highlighting, front matter and custom extensions without a Node process.
 
 ```rust
 # fn main() -> Result<(), spatie_markdown::Error> {
@@ -44,31 +13,23 @@ assert_eq!(html, "<h2 id=\"hello-rust\">Hello <em>Rust</em></h2>\n");
 # }
 ```
 
-- Source HTML is escaped and dangerous link/image URLs are removed by default.
-- Use `RawHtml::Allow` only for trusted editorial HTML. It passes scripts and unsafe URLs through too.
-- Fenced and indented code are always escaped.
-- Import the library as `spatie_markdown`. Enable the `views` Cargo feature for template integration.
+## Support us
 
-Register the package-tools service provider to install environment configuration and make the configured renderer injectable:
+[<img src="https://spatie.be/github-ad-image/laravel-markdown-rust.jpg" width="419px" />](https://spatie.be/github-ad-click/laravel-markdown-rust)
 
-```rust
-use laravel::Application;
-use spatie_markdown::{MarkdownConfig, service_provider};
+We invest a lot of resources into creating [best in class open source packages](https://spatie.be/open-source). You can support us by [buying one of our paid products](https://spatie.be/open-source/support-us).
 
-let app = Application::configure()
-#     .replace_env(laravel::config::Env::default())
-    .with_providers(|providers| {
-        providers.add(service_provider());
-    })
-    .create();
-# assert!(app.config().get::<MarkdownConfig>().is_some());
+We highly appreciate you sending us a postcard from your hometown, mentioning which of our package(s) you are using. You'll find our address on [our contact page](https://spatie.be/about-us). We publish all received postcards on [our virtual postcard wall](https://spatie.be/open-source/postcards).
+
+## Documentation
+
+All documentation is available [on our documentation site](https://spatie.be/docs/laravel-markdown-rust/v1/introduction).
+
+You can install the package with Cargo:
+
+```sh
+cargo add spatie-laravel-markdown
 ```
-
-- Override package defaults in the application's `with_config` hook.
-- Override the renderer binding in `with_services` when needed.
-- Cache stores and template helpers remain explicitly configured by the application.
-
-See the [usage guide](https://github.com/spatie/laravel-markdown-rust/blob/main/docs/usage.md), [extensions and front matter](https://github.com/spatie/laravel-markdown-rust/blob/main/docs/extensions.md), and [views](https://github.com/spatie/laravel-markdown-rust/blob/main/docs/views.md).
 
 ## Testing
 
@@ -77,28 +38,24 @@ cargo test --locked --all-targets --all-features
 cargo test --locked --doc --all-features
 ```
 
-See [all quality checks](https://github.com/spatie/laravel-markdown-rust/blob/main/docs/testing.md). The README and Markdown guides are tested by rustdoc, including setup on hidden `# ` lines.
-
 ## Changelog
 
-See [CHANGELOG.md](https://github.com/spatie/laravel-markdown-rust/blob/main/CHANGELOG.md).
+Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/spatie/laravel-markdown-rust/blob/main/CONTRIBUTING.md) and the [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/).
+Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
 
-Using an AI coding agent? Load Apollo's [rust-best-practices skill](https://github.com/apollographql/skills/tree/main/skills/rust-best-practices) when writing or reviewing code in this package.
+## Security vulnerabilities
 
-## Security Vulnerabilities
-
-Report vulnerabilities privately using the instructions in [SECURITY.md](https://github.com/spatie/laravel-markdown-rust/blob/main/SECURITY.md).
+Please review [our security policy](SECURITY.md) on how to report security vulnerabilities.
 
 ## Credits
 
 - [Freek Van der Herten](https://github.com/freekmurze)
 - [Original package contributors](https://github.com/spatie/laravel-markdown/graphs/contributors)
-- [All contributors](https://github.com/spatie/laravel-markdown-rust/graphs/contributors)
+- [All Contributors](https://github.com/spatie/laravel-markdown-rust/graphs/contributors)
 
 ## License
 
-The MIT License (MIT). See [LICENSE.md](https://github.com/spatie/laravel-markdown-rust/blob/main/LICENSE.md).
+The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
