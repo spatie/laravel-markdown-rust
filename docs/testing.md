@@ -20,7 +20,7 @@ cargo package --list --locked --all-features
 - Clippy enables both `all` and `pedantic`. Independent rendering flags have one narrowly documented exception to the excessive-booleans lint.
 - Set `RUSTFLAGS` and `RUSTDOCFLAGS` to `-D warnings` to match CI. In POSIX shells, prefix commands with `RUSTFLAGS='-D warnings' RUSTDOCFLAGS='-D warnings'`. In PowerShell, set `$env:RUSTFLAGS = '-D warnings'` and `$env:RUSTDOCFLAGS = '-D warnings'`.
 - README.md and every Markdown guide participate in rustdoc tests. Setup lines prefixed with `# ` execute but are hidden in rendered rustdoc. Assertions check the examples' results.
-- `cargo package --list` checks the files selected for distribution. Archive verification is unavailable while package-tools is an unpublished Git dependency: Cargo strips Git sources and requires registry dependencies when creating an archive. The locked source checkout is compiled and tested instead. Do not publish either crate.
+- `cargo package --list` checks the files selected for distribution. Version 0.1.0 and package-tools 0.1.0 are published on crates.io; `cargo package --locked` verifies a registry archive without publishing it.
 
 Check the minimum supported Rust version:
 
