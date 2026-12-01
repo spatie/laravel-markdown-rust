@@ -4,6 +4,7 @@ All notable changes to `spatie-laravel-markdown` will be documented in this file
 
 ## Unreleased
 
+- Exclude inline HTML tags from heading IDs while keeping source HTML escaped. Refresh cache keys so previously rendered anchors are regenerated.
 - Add a package-tools `service_provider()` for environment configuration and an injectable renderer, respecting application overrides.
 - Preserve concrete extension errors in `Error::Extension(Box<dyn std::error::Error + Send + Sync>)` and template error sources. Extensions must box their source error instead of returning a message string.
 - Borrow parser events when no extensions are registered and separate conversion from event and code-block rendering.

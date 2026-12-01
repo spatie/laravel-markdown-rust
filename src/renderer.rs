@@ -138,10 +138,22 @@ impl MarkdownRenderer {
             .fold(self.options, |options, (_, extension)| {
                 options | extension.options()
             });
+        let mut image_depth = 0;
         let parsed = Parser::new_ext(markdown, options).map(|event| match event {
-            Event::Html(text) | Event::InlineHtml(text) if self.raw_html == RawHtml::Escape => {
-                Event::Text(text)
+            Event::Start(Tag::Image { .. }) => {
+                image_depth += 1;
+                event
             }
+            Event::End(TagEnd::Image) => {
+                image_depth -= 1;
+                event
+            }
+            Event::InlineHtml(text) if self.raw_html == RawHtml::Escape && image_depth == 0 => {
+                // Keep tags distinct from visible text when deriving heading IDs.
+                // Image descriptions are already escaped by the HTML writer.
+                Event::InlineHtml(html_escape::encode_text(&text).into_owned().into())
+            }
+            Event::Html(text) if self.raw_html == RawHtml::Escape => Event::Text(text),
             event => event,
         });
         let mut output = if self.extensions.is_empty() {
