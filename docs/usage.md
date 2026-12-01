@@ -125,11 +125,11 @@ Pass a real framework repository and an explicit `Duration`. Resolve a named sto
 # #[tokio::main]
 # async fn main() -> laravel::Result<()> {
 use std::time::Duration;
-use laravel::{Application, config::{Env, cache::StoreConfig}};
+use laravel::{Application, config::cache::StoreConfig};
 use spatie_markdown::MarkdownRenderer;
 
 let app = Application::configure()
-    .replace_env(Env::default())
+#   .for_testing(env!("CARGO_MANIFEST_DIR"))
     .with_config(|config, _| {
         config.cache.add_store("markdown", StoreConfig::Memory);
     })

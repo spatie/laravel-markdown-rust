@@ -4,11 +4,11 @@ weight: 3
 ---
 
 - Requires Rust 1.99 or newer. Install Rust using [rustup](https://rustup.rs/).
-- Install version 0.1.0 from crates.io and commit `Cargo.lock`:
+- Install version 0.1.1 from crates.io and commit `Cargo.lock`:
 
 ```toml
 [dependencies]
-spatie-laravel-markdown = { version = "0.1.0", features = ["views"] }
+spatie-laravel-markdown = { version = "0.1.1", features = ["views"] }
 ```
 
 - The package uses `laravel-rust =0.1.0` with default features disabled and `spatie-laravel-package-tools` 0.1.0 from crates.io.
@@ -20,11 +20,11 @@ spatie-laravel-markdown = { version = "0.1.0", features = ["views"] }
 Add the service provider to install `MarkdownConfig` from the environment and bind `MarkdownRenderer` using the final application configuration:
 
 ```rust
-use laravel::{Application, config::Env};
+use laravel::Application;
 use spatie_markdown::{MarkdownConfig, service_provider};
 
 let app = Application::configure()
-    .replace_env(Env::default())
+#   .for_testing(env!("CARGO_MANIFEST_DIR"))
     .with_providers(|providers| {
         providers.add(service_provider());
     })

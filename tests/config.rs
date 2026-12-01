@@ -10,14 +10,15 @@ use spatie_markdown::{MarkdownConfig, MarkdownRenderer, service_provider};
 
 fn application() -> Application {
     Application::configure()
-        .replace_env(Env::from_iter([
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_envs([
             ("MARKDOWN_HIGHLIGHT_CODE", "false"),
             ("MARKDOWN_ANCHORS", "false"),
             ("MARKDOWN_GITHUB_FLAVORED", "true"),
             ("MARKDOWN_FRONT_MATTER", "true"),
             ("MARKDOWN_CACHE_STORE", "markdown"),
             ("MARKDOWN_CACHE_SECONDS", "7"),
-        ]))
+        ])
         .with_providers(|providers| {
             providers.add(service_provider());
         })
@@ -33,10 +34,11 @@ fn application() -> Application {
 #[tokio::test]
 async fn provider_resolves_renderer_from_final_application_configuration() {
     let app = Application::configure()
-        .replace_env(Env::from_iter([
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_envs([
             ("MARKDOWN_ANCHORS", "false"),
             ("MARKDOWN_GITHUB_FLAVORED", "true"),
-        ]))
+        ])
         .with_providers(|providers| {
             providers.add(service_provider());
         })
