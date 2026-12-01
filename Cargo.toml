@@ -3,11 +3,11 @@ name = "spatie-laravel-markdown"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
-publish = false
 authors = ["Freek Van der Herten <freek@spatie.be>"]
 description = "Render Markdown with heading anchors and highlighted code"
 license = "MIT"
 repository = "https://github.com/spatie/laravel-markdown-rust"
+documentation = "https://docs.rs/spatie-laravel-markdown"
 readme = "README.md"
 keywords = ["spatie", "markdown"]
 categories = ["text-processing"]
@@ -21,7 +21,7 @@ ammonia = "4"
 hex = "0.4"
 html-escape = "0.2"
 laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false }
-spatie-laravel-package-tools = { git = "https://github.com/spatie/laravel-package-tools-rust", rev = "f6bd3392e3376617a7835b898d9b4daeae54bf55" }
+spatie-laravel-package-tools = "0.1.0"
 pulldown-cmark = "0.13"
 serde_yaml_ng = "0.10"
 sha2 = "0.11"
