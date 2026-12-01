@@ -13,7 +13,7 @@ impl MarkdownRenderer {
         hash.update(concat!(
             "spatie-markdown:",
             env!("CARGO_PKG_VERSION"),
-            ":2:"
+            ":3:"
         ));
         hash.update([
             u8::from(self.highlight_code),

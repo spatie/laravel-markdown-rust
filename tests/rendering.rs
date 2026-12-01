@@ -132,6 +132,44 @@ fn derives_unique_anchors_from_visible_text_not_html_markup() {
 }
 
 #[test]
+fn excludes_inline_html_from_heading_ids_without_unescaping_it() {
+    #[derive(Debug)]
+    struct Passthrough;
+
+    impl spatie_markdown::Extension for Passthrough {
+        fn cache_key(&self) -> String {
+            "passthrough-v1".into()
+        }
+    }
+
+    for renderer in [
+        MarkdownRenderer::new(),
+        MarkdownRenderer::new().add_extension(0, Passthrough),
+    ] {
+        for (markdown, expected) in [
+            (
+                "# Reader <em>heading</em>",
+                "<h1 id=\"reader-heading\">Reader &lt;em&gt;heading&lt;/em&gt;</h1>\n",
+            ),
+            (
+                "# Reader <span title=\"slug-noise\">*heading*</span>\n\n# Reader heading",
+                "<h1 id=\"reader-heading\">Reader &lt;span title=\"slug-noise\"&gt;<em>heading</em>&lt;/span&gt;</h1>\n<h1 id=\"reader-heading-2\">Reader heading</h1>\n",
+            ),
+            (
+                "# Reader `<em>` &lt;em&gt;",
+                "<h1 id=\"reader-em-em\">Reader <code>&lt;em&gt;</code> &lt;em&gt;</h1>\n",
+            ),
+            (
+                "# Reader ![<em>heading</em>](photo.png)",
+                "<h1 id=\"reader-heading\">Reader <img src=\"photo.png\" alt=\"&lt;em&gt;heading&lt;/em&gt;\"></h1>\n",
+            ),
+        ] {
+            assert_eq!(renderer.to_html(markdown).unwrap(), expected);
+        }
+    }
+}
+
+#[test]
 fn permalinks_do_not_nest_links_and_anchors_can_be_disabled() {
     let html = MarkdownRenderer::new()
         .render_anchors_as_links(true)
