@@ -5,7 +5,7 @@
 
 Render Markdown with pulldown-cmark, Syntect and Ammonia, using native Laravel configuration, caching and views. No Node or external highlighting process is required.
 
-- CommonMark with optional tables, task lists, strikethrough and footnotes.
+- `CommonMark` with optional tables, task lists, strikethrough and footnotes.
 - Unique heading anchors and optional permalinks.
 - Syntax classes, single/dual highlighting themes, and opt-in highlight/focus/diff lines.
 - YAML front matter returned separately from HTML.
@@ -23,11 +23,12 @@ We highly appreciate you sending us a postcard from your hometown, mentioning wh
 
 ## Installation
 
-Requires Rust 1.99 or newer and the published `laravel-rust =0.1.0`. Use a local path dependency from a neighboring application:
+- Requires Rust 1.99 or newer and the published `laravel-rust =0.1.0`.
+- Use a Git dependency and commit your lockfile:
 
 ```toml
 [dependencies]
-spatie-laravel-markdown = { path = "../laravel-markdown-rust" }
+spatie-laravel-markdown = { git = "https://github.com/spatie/laravel-markdown-rust" }
 ```
 
 ## Usage
@@ -43,9 +44,29 @@ assert_eq!(html, "<h2 id=\"hello-rust\">Hello <em>Rust</em></h2>\n");
 # }
 ```
 
-Source HTML is escaped and dangerous link/image URLs are removed by default. For trusted editorial HTML, explicitly select `RawHtml::Allow`; it passes scripts and unsafe URLs through too. Never select it for untrusted submissions. Fenced and indented code are always escaped.
+- Source HTML is escaped and dangerous link/image URLs are removed by default.
+- Use `RawHtml::Allow` only for trusted editorial HTML. It passes scripts and unsafe URLs through too.
+- Fenced and indented code are always escaped.
+- Import the library as `spatie_markdown`. Enable the `views` Cargo feature for template integration.
 
-The short library name remains `spatie_markdown`. Enable the `views` Cargo feature for template integration.
+Register the package-tools service provider to install environment configuration and make the configured renderer injectable:
+
+```rust
+use laravel::Application;
+use spatie_markdown::{MarkdownConfig, service_provider};
+
+let app = Application::configure()
+#     .replace_env(laravel::config::Env::default())
+    .with_providers(|providers| {
+        providers.add(service_provider());
+    })
+    .create();
+# assert!(app.config().get::<MarkdownConfig>().is_some());
+```
+
+- Override package defaults in the application's `with_config` hook.
+- Override the renderer binding in `with_services` when needed.
+- Cache stores and template helpers remain explicitly configured by the application.
 
 See the [usage guide](https://github.com/spatie/laravel-markdown-rust/blob/main/docs/usage.md), [extensions and front matter](https://github.com/spatie/laravel-markdown-rust/blob/main/docs/extensions.md), and [views](https://github.com/spatie/laravel-markdown-rust/blob/main/docs/views.md).
 
@@ -75,6 +96,7 @@ Report vulnerabilities privately using the instructions in [SECURITY.md](https:/
 ## Credits
 
 - [Freek Van der Herten](https://github.com/freekmurze)
+- [Original package contributors](https://github.com/spatie/laravel-markdown/graphs/contributors)
 - [All contributors](https://github.com/spatie/laravel-markdown-rust/graphs/contributors)
 
 ## License

@@ -21,7 +21,10 @@ assert_eq!(result.html, "<h1 id=\"my-title\">My title</h1>\n");
 # }
 ```
 
-`to_html` returns only the HTML and applies the same header removal. Headers must begin on the first line with `---` and end with `---` or `...`. LF and CRLF are supported. An unclosed header stays ordinary Markdown. Invalid YAML returns `Error::FrontMatter`. Metadata may contain nested mappings, sequences and typed scalar values. It never selects or executes an application layout automatically.
+- `to_html` returns only the HTML and applies the same header removal.
+- Headers must begin on the first line with `---` and end with `---` or `...`. LF and CRLF are supported.
+- An unclosed header stays ordinary Markdown. Invalid YAML returns `Error::FrontMatter`.
+- Metadata may contain nested mappings, sequences and typed scalar values. It never selects or executes an application layout automatically.
 
 ## Custom inline parsing and node rendering
 
@@ -59,7 +62,7 @@ assert_eq!(renderer.to_html("---")?, "<pre class=\"divider\">===================
 - `Event::Text` contains decoded text. `Event::Code` contains inline code. Track `Tag::CodeBlock` boundaries to avoid interpreting custom syntax inside fenced or indented code.
 - Native parser events can split adjacent text. An extension that recognizes multi-character syntax should combine the relevant text events before matching.
 - Source HTML has already been escaped in safe mode. Extension-generated HTML is sanitized after rendering; `RawHtml::Allow` disables that sanitization too. Only install trusted Rust extensions.
-- Return `Error::Extension` for an extension failure. Failed rendering is not cached.
+- Return `Error::Extension(Box::new(error))` for an extension failure. The error must implement `std::error::Error + Send + Sync + 'static`. Its concrete type remains available through `Error::source` for downcasting. Failed rendering is not cached.
 - Include extension version and all output settings in its cache identity. Change the identity whenever its output changes.
 
 The application owns each renderer. Replace `MarkdownConfig::renderer`, register a customized renderer through the native service container, or clone one for a single component. There are no package models or jobs to subclass, and no queue or database side effects.

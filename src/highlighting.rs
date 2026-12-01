@@ -1,16 +1,16 @@
-use std::{borrow::Cow, io::Cursor, sync::LazyLock};
+use std::{borrow::Cow, fmt::Write, io::Cursor, sync::LazyLock};
 
 use html_escape::{encode_double_quoted_attribute, encode_text};
 use syntect::{
     easy::ScopeRegionIterator,
-    highlighting::{Color, Highlighter, Theme, ThemeSet},
+    highlighting::{Color, Highlighter, Style, Theme, ThemeSet},
     parsing::{ParseState, ScopeStack, SyntaxDefinition, SyntaxSet},
     util::LinesWithEndings,
 };
 
 use crate::{Error, annotations::Annotations};
 
-/// A bundled theme or caller-owned TextMate theme source.
+/// A bundled theme or caller-owned `TextMate` theme source.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Palette {
     /// Name in Syntect's bundled theme set.
@@ -149,34 +149,23 @@ pub(crate) fn code_html(
                 if text.is_empty() {
                     continue;
                 }
-                let class = token_class(&stack);
                 if let Some(light) = &light {
                     let light_style = light.style_for_stack(stack.as_slice());
-                    let style = if let Some(dark) = &dark {
-                        let dark_style = dark.style_for_stack(stack.as_slice());
-                        format!(
-                            "color:var(--markdown-light);background-color:var(--markdown-light-bg);--markdown-light:{};--markdown-light-bg:{};--markdown-dark:{};--markdown-dark-bg:{}",
-                            color(light_style.foreground),
-                            color(light_style.background),
-                            color(dark_style.foreground),
-                            color(dark_style.background)
-                        )
-                    } else {
-                        format!(
-                            "color:{};background-color:{}",
-                            color(light_style.foreground),
-                            color(light_style.background)
-                        )
-                    };
-                    output.push_str(&format!(
+                    let dark_style = dark
+                        .as_ref()
+                        .map(|dark| dark.style_for_stack(stack.as_slice()));
+                    let style = inline_style(light_style, dark_style);
+                    let _ = write!(
+                        output,
                         "<span style=\"{style}\">{}</span>",
                         encode_text(text)
-                    ));
-                } else if let Some(class) = class {
-                    output.push_str(&format!(
+                    );
+                } else if let Some(class) = token_class(&stack) {
+                    let _ = write!(
+                        output,
                         "<span class=\"{class}\">{}</span>",
                         encode_text(text)
-                    ));
+                    );
                 } else {
                     output.push_str(&encode_text(text));
                 }
@@ -197,6 +186,24 @@ pub(crate) fn code_html(
 
 fn color(color: Color) -> String {
     format!("#{:02x}{:02x}{:02x}", color.r, color.g, color.b)
+}
+
+fn inline_style(light: Style, dark: Option<Style>) -> String {
+    if let Some(dark) = dark {
+        format!(
+            "color:var(--markdown-light);background-color:var(--markdown-light-bg);--markdown-light:{};--markdown-light-bg:{};--markdown-dark:{};--markdown-dark-bg:{}",
+            color(light.foreground),
+            color(light.background),
+            color(dark.foreground),
+            color(dark.background)
+        )
+    } else {
+        format!(
+            "color:{};background-color:{}",
+            color(light.foreground),
+            color(light.background)
+        )
+    }
 }
 
 fn token_class(stack: &ScopeStack) -> Option<&'static str> {

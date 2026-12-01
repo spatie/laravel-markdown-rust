@@ -23,8 +23,38 @@ fn application() -> Application {
         .create()
 }
 
+#[tokio::test]
+async fn template_errors_retain_the_markdown_failure() {
+    let app = Application::configure()
+        .replace_env(Env::default())
+        .with_views(|views, _| {
+            views::register(
+                views,
+                MarkdownRenderer::new().highlight_theme(spatie_markdown::HighlightTheme::Single(
+                    "missing-theme".into(),
+                )),
+            );
+            views.namespace("fixtures", laravel::embed!("tests/fixtures/views"));
+        })
+        .create();
+    app.boot().await.unwrap();
+    app.scope(async || {
+        let error = view(
+            "fixtures::render",
+            data! { source => "```rust\nfn main() {}\n```" },
+        )
+        .render()
+        .unwrap_err();
+        assert!(error.chain().any(|source| matches!(
+            source.downcast_ref::<spatie_markdown::Error>(),
+            Some(spatie_markdown::Error::Theme(name)) if name == "missing-theme"
+        )));
+    })
+    .await;
+}
+
 #[laravel::test(app = application)]
-async fn native_views_render_function_filter_and_block_without_double_escaping(_app: Application) {
+fn native_views_render_function_filter_and_block_without_double_escaping(_app: Application) {
     let html = view(
         "fixtures::render",
         data! { source => "~~Foo~~ <script>bad</script>" },

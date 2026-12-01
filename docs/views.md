@@ -3,7 +3,8 @@ title: Views and components
 weight: 6
 ---
 
-Enable the `views` Cargo feature. All integration uses the framework's own `ViewConfig`, MiniJinja engine, `Attributes` and `Html` types.
+- Enable the `views` Cargo feature.
+- Integration uses the framework's own `ViewConfig`, MiniJinja engine, `Attributes` and `Html` types.
 
 ## Template function and filter
 
@@ -37,7 +38,9 @@ This is a [link to our website](https://spatie.be).
 {% endfilter %}
 ```
 
-The function and filter return safe template values, so generated tags are not escaped again. The renderer still escapes untrusted source HTML by default. These synchronous helpers do not call the async cache. For cached rendering, prepare a component before rendering the view.
+- The function and filter return safe template values, so generated tags are not escaped again.
+- The renderer still escapes untrusted source HTML by default.
+- These synchronous helpers do not call the async cache. Prepare a component before rendering the view when you need caching.
 
 ## Cached wrapper component
 
@@ -66,10 +69,14 @@ app.scope(async || -> laravel::Result<()> {
 # fn main() {}
 ```
 
-Pass the result into a view with `view("post", ()).with_html("content", markup)`, then print `{{ content }}`. The component uses the config's cache store, TTL and renderer. The wrapper uses native attribute-name validation and value escaping. Native `Html` attributes and event-handler attributes are trusted application markup, so never copy arbitrary user-supplied attribute names into them.
-
-For per-component options, clone `MarkdownConfig` and replace its renderer with a configured clone. Highlighting, theme, anchors, parser options and extensions all affect the cache key. Disabling caching or setting zero TTL bypasses native store resolution.
+- Pass the result into a view with `view("post", ()).with_html("content", markup)`, then print `{{ content }}`.
+- The component uses the config's cache store, TTL and renderer. Disabling caching or setting zero TTL bypasses store resolution.
+- The wrapper uses native attribute-name validation and value escaping. `Html` attributes and event-handler attributes are trusted application markup; never copy arbitrary user-supplied attribute names into them.
+- Clone `MarkdownConfig` and replace its renderer for per-component options. Highlighting, theme, anchors, parser options and extensions all affect the cache key.
 
 ## Markdown view files
 
-Register `views.engine("md", views::MarkdownEngine(renderer))` in `with_views` to render `.md` views, including native embedded namespaces. The engine reads through `Template::source`, not filesystem paths. It does not interpolate template expressions in Markdown or support template blocks. A request for a block returns an error. The engine renders synchronously without caching.
+- Register `views.engine("md", views::MarkdownEngine(renderer))` in `with_views` to render `.md` views, including embedded namespaces.
+- The engine reads through `Template::source`, not filesystem paths.
+- Markdown files do not interpolate template expressions or support template blocks. A request for a block returns an error.
+- The engine renders synchronously without caching.

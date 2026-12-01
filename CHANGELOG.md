@@ -4,6 +4,10 @@ All notable changes to `spatie-laravel-markdown` will be documented in this file
 
 ## Unreleased
 
+- Add a package-tools `service_provider()` for environment configuration and an injectable renderer, respecting application overrides.
+- Preserve concrete extension errors in `Error::Extension(Box<dyn std::error::Error + Send + Sync>)` and template error sources. Extensions must box their source error instead of returning a message string.
+- Borrow parser events when no extensions are registered and separate conversion from event and code-block rendering.
+- Enable pedantic Clippy and test documentation with and without view integration.
 - Rename the Cargo package to `spatie-laravel-markdown`, keeping the `spatie_markdown` library name.
 - Add typed environment config, native view helpers/engine and cached wrapper components.
 - Add YAML front matter, custom parser/rendering extensions and native CommonMark options.

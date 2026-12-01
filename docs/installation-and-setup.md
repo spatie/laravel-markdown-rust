@@ -3,33 +3,41 @@ title: Installation
 weight: 3
 ---
 
-Requires Rust 1.99 or newer. Install Rust using [rustup](https://rustup.rs/).
-
-This crate is not published on crates.io. Use a local path dependency:
+- Requires Rust 1.99 or newer. Install Rust using [rustup](https://rustup.rs/).
+- This crate is not published on crates.io. Use a Git dependency and commit `Cargo.lock`:
 
 ```toml
 [dependencies]
-spatie-laravel-markdown = { path = "../laravel-markdown-rust", features = ["views"] }
+spatie-laravel-markdown = { git = "https://github.com/spatie/laravel-markdown-rust", features = ["views"] }
 ```
 
-The package depends on `laravel-rust =0.1.0` with default features disabled. Enable application features on the application's own dependency. There is no service provider, global renderer or automatic store registration. Configure a named `markdown` store in your application if you want to keep rendered HTML separate from other cached values.
+- The package uses `laravel-rust =0.1.0` with default features disabled and a pinned public revision of `spatie-laravel-package-tools`.
+- Enable application features on the application's own Laravel dependency.
+- Omit `features = ["views"]` when the application does not use templates. This feature enables the framework's own MiniJinja engine.
 
-Omit `features = ["views"]` when the application does not use templates. This feature enables the framework's own MiniJinja engine, not a separate template environment.
+## Register the package
 
-Install the typed section explicitly:
+Add the service provider to install `MarkdownConfig` from the environment and bind `MarkdownRenderer` using the final application configuration:
 
 ```rust
 use laravel::{Application, config::Env};
-use spatie_markdown::MarkdownConfig;
+use spatie_markdown::{MarkdownConfig, service_provider};
 
 let app = Application::configure()
     .replace_env(Env::default())
-    .with_config(|config, env| {
-        config.set(MarkdownConfig::from_env(env));
+    .with_providers(|providers| {
+        providers.add(service_provider());
     })
     .create();
 # assert!(app.config().get::<MarkdownConfig>().is_some());
 ```
+
+- Application `with_config` hooks run after package defaults, so they can replace the typed section or adjust its renderer.
+- Application `with_services` hooks can replace the renderer binding. This does not change `MarkdownConfig::renderer`; use the same configured renderer for both when desired.
+- No global renderer, cache store or template helper is installed. Configure a named `markdown` cache store if rendered HTML needs separate storage.
+- Manual `config.set(MarkdownConfig::from_env(env))` remains supported when you do not use the provider.
+
+## Environment settings
 
 `MarkdownConfig::from_env` reads:
 
@@ -40,8 +48,9 @@ let app = Application::configure()
 - `MARKDOWN_CACHE_STORE`, an optional named native store. Without it, the application's default store is used.
 - `MARKDOWN_CACHE_SECONDS`, `3600` by default. Zero bypasses caching.
 
-Read the section through `laravel::config().section::<MarkdownConfig>()` or inject `laravel::config::Section<MarkdownConfig>` into a handler. Change its public fields in `with_config` after reading the environment. Invalid typed environment values participate in the framework's startup validation. The synchronous `MarkdownRenderer::to_html` never uses the config section or cache implicitly.
-
-The native cache repository requires a finite TTL; there is no permanent-entry API. Choose an explicit lifetime rather than treating a large number as infinity. Disabling caching avoids resolving a repository at all.
-
-The bundled Syntect grammars require no system regex library, Node installation or external process. Keep `Cargo.lock` committed. A dependency or grammar update can change rendered output; bump the package version before reusing a shared cache after such an update.
+- Read the section through `laravel::config().section::<MarkdownConfig>()` or inject `laravel::config::Section<MarkdownConfig>` into a handler.
+- Invalid typed environment values participate in the framework's startup validation.
+- `MarkdownRenderer::to_html` never uses configuration or caching implicitly.
+- Cache repositories require a finite TTL. Disabling caching avoids resolving a repository at all.
+- Bundled grammars require no system regex library, Node installation or external process.
+- Dependency and grammar updates can change rendered output. Bump the package version before reusing a shared cache after an output change.

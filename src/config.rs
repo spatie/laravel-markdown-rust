@@ -4,7 +4,7 @@ use laravel::config::Env;
 
 use crate::{Error, HighlightTheme, MarkdownRenderer};
 
-/// A typed application config section. Install with `config.set(MarkdownConfig::from_env(env))`.
+/// A typed application config section installed by [`crate::service_provider`].
 /// The application owns cache stores and may replace the renderer or add extensions.
 #[derive(Debug, Clone)]
 pub struct MarkdownConfig {
@@ -66,6 +66,9 @@ impl MarkdownConfig {
     ///
     /// # Errors
     /// Returns rendering errors, invalid store names, and native cache failures.
+    ///
+    /// # Panics
+    /// Enabled caching with a nonzero TTL requires a handler or `Application::scope`.
     pub async fn render(&self, markdown: &str) -> Result<String, Error> {
         if !self.cache_enabled || self.cache_duration.is_zero() {
             return self.renderer.to_html(markdown);

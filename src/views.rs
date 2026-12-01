@@ -27,7 +27,7 @@ impl Engine for MarkdownEngine {
     }
 }
 
-/// Register the `markdown` filter/function in the framework's own MiniJinja environment.
+/// Register the `markdown` filter/function in the framework's own `MiniJinja` environment.
 ///
 /// Use `{{ source | markdown }}` or `{% filter markdown %}...{% endfilter %}`.
 /// This synchronous template integration is uncached; use [`component`] for native caching.
@@ -40,6 +40,7 @@ pub fn register(views: &mut ViewConfig, renderer: MarkdownRenderer) {
                 .map(minijinja::Value::from_safe_string)
                 .map_err(|error| {
                     minijinja::Error::new(minijinja::ErrorKind::InvalidOperation, error.to_string())
+                        .with_source(error)
                 })
         };
         environment.add_filter("markdown", render.clone());
