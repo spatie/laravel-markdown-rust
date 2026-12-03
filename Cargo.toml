@@ -19,7 +19,7 @@ name = "spatie_markdown"
 [dependencies]
 ammonia = "4"
 hex = "0.4"
-html-escape = "0.2"
+html-escape = "0.3"
 laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false }
 spatie-laravel-package-tools = "0.1.0"
 pulldown-cmark = "0.13"
