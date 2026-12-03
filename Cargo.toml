@@ -1,6 +1,6 @@
 [package]
 name = "spatie-laravel-markdown"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.99"
 authors = ["Freek Van der Herten <freek@spatie.be>"]
@@ -20,8 +20,8 @@ name = "spatie_markdown"
 ammonia = "4"
 hex = "0.4"
 html-escape = "0.3"
-laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false }
-spatie-laravel-package-tools = "0.1.0"
+laravel = { package = "laravel-rust", version = ">=0.1.0, <1.0", default-features = false }
+spatie-laravel-package-tools = ">=0.1.0, <1.0"
 pulldown-cmark = "0.13"
 serde_yaml_ng = "0.10"
 sha2 = "0.11"

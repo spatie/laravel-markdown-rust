@@ -4,14 +4,14 @@ weight: 3
 ---
 
 - Requires Rust 1.99 or newer. Install Rust using [rustup](https://rustup.rs/).
-- Install version 0.1.1 from crates.io and commit `Cargo.lock`:
+- Install version 0.1.2 from crates.io and commit `Cargo.lock`:
 
 ```toml
 [dependencies]
-spatie-laravel-markdown = { version = "0.1.1", features = ["views"] }
+spatie-laravel-markdown = { version = "0.1.2", features = ["views"] }
 ```
 
-- The package uses `laravel-rust =0.1.0` with default features disabled and `spatie-laravel-package-tools` 0.1.0 from crates.io.
+- The package uses `laravel-rust >=0.1.0, <1.0` with default features disabled and `spatie-laravel-package-tools` 0.1.0 from crates.io.
 - Enable application features on the application's own Laravel dependency.
 - Omit `features = ["views"]` when the application does not use templates. This feature enables the framework's own MiniJinja engine.
 
