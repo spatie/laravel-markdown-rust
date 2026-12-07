@@ -2,7 +2,11 @@
 
 All notable changes to `spatie-laravel-markdown` will be documented in this file.
 
-## 0.1.2 - Unreleased
+## 0.1.3 - 2026-12-07
+
+- Highlight Rust code blocks with a bundled blog grammar. Type names in generics and return types, function names, macros and lifetimes are now classified, and `5.seconds()` reads as the integer `5` followed by a method call.
+
+## 0.1.2 - 2026-12-03
 
 - Allow Laravel Rust and package-tools releases below 1.0 while retaining the existing minimum versions.
 - Add lowest/latest Laravel Rust compatibility checks and refresh the yanked pin-project-lite lockfile dependency.

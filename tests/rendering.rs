@@ -253,3 +253,28 @@ fn github_features_are_explicit_and_keep_disabled_task_checkboxes() {
     assert!(!plain.contains("<table>"), "{plain}");
     assert!(!plain.contains("<del>"), "{plain}");
 }
+
+#[test]
+fn highlights_rust_types_numbers_and_method_calls() {
+    for language in ["rust", "rs"] {
+        let html = MarkdownRenderer::new()
+            .to_html(&format!(
+                "```{language}\nticks.every(5.seconds(), |canvas: Inject<Canvas>| -> Option<u8> {{ None }});\n```"
+            ))
+            .unwrap();
+        assert!(
+            html.contains("<span class=\"hl-number\">5</span>."),
+            "{html}"
+        );
+        assert!(
+            html.contains("<span class=\"hl-type\">seconds</span>"),
+            "{html}"
+        );
+        for name in ["Inject", "Canvas", "Option", "u8"] {
+            assert!(
+                html.contains(&format!("<span class=\"hl-type\">{name}</span>")),
+                "{html}"
+            );
+        }
+    }
+}
