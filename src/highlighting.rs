@@ -74,6 +74,11 @@ static SYNTAXES: LazyLock<Result<SyntaxSet, syntect::parsing::ParseSyntaxError>>
             true,
             None,
         )?);
+        builder.add(SyntaxDefinition::load_from_str(
+            include_str!("rust.sublime-syntax"),
+            true,
+            None,
+        )?);
         Ok(builder.build())
     });
 
@@ -115,6 +120,8 @@ pub(crate) fn code_html(
     let syntax = syntaxes.and_then(|syntaxes| {
         if language == "bash" {
             syntaxes.find_syntax_by_name("Blog Bash")
+        } else if language == "rust" || language == "rs" {
+            syntaxes.find_syntax_by_name("Blog Rust")
         } else {
             syntaxes.find_syntax_by_token(language)
         }
