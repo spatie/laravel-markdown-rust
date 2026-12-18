@@ -2,6 +2,12 @@
 
 All notable changes to `spatie-laravel-markdown` will be documented in this file.
 
+## 0.1.4 - Unreleased
+
+- Require Package Tools >=0.1.10, <1.0 and Laravel Rust >=0.3.0, <1.0. Laravel Rust 0.1 and 0.2 are no longer supported.
+- Use `Package<MarkdownConfig>` internally so nested package providers have distinct identities. The public `impl ServiceProvider` return type is unchanged.
+- Test Laravel Rust 0.3, 0.4 and latest without older Package Tools pins.
+
 ## 0.1.3 - 2026-12-07
 
 - Highlight Rust code blocks with a bundled blog grammar. Type names in generics and return types, function names, macros and lifetimes are now classified, and `5.seconds()` reads as the integer `5` followed by a method call.

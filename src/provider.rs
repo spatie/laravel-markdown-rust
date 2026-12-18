@@ -9,7 +9,7 @@ use crate::MarkdownConfig;
 /// and service hooks. Cache stores and view integration remain opt-in.
 #[must_use]
 pub fn service_provider() -> impl ServiceProvider {
-    Package::new("markdown")
+    Package::<MarkdownConfig>::new("markdown")
         .config(|config, env| {
             config.set(MarkdownConfig::from_env(env));
         })
